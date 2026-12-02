@@ -1,0 +1,4 @@
+The recordings in this folder come from the Versilian Community Sample Library (VCSL),
+https://github.com/sgossner/VCSL, released under CC0 1.0 Universal (public domain).
+They were trimmed and converted to FLAC for this kit. File names are unchanged apart from the extension.
+Note: the vibraphone and marimba files are named one octave below the pitch they sound.

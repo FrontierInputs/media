@@ -1,0 +1,32 @@
+{
+  "title": "Kit pictures: flow, fill, split",
+  "series": "Follow the money",
+  "bpm": 100,
+  "scenes": [
+    { "id": "flow", "beats": 8, "ground": "main",
+      "words": [
+        { "kind": "hook", "lines": ["An AI rack", "every 44", "minutes."] },
+        { "kind": "second", "at": 2, "lines": ["Nvidia. At least."] }
+      ],
+      "picture": { "type": "flow", "every": 1, "label": "Racks leaving the line" },
+      "source": "Our math, from Nvidia’s “more than 1,000 racks a month.”"
+    },
+    { "id": "fill", "beats": 10, "ground": "paper",
+      "words": [ { "kind": "statement", "lines": ["$2.1 billion of memory", "sold every day."] } ],
+      "picture": { "type": "fill", "count": 92, "cols": 23, "at": 1.5, "dur": 4, "label": "92 days, July to September",
+        "result": { "at": 6.5, "lines": ["$192.6B+ in three months"] } },
+      "source": "Source: TrendForce, Dec 1, 2026. $2.1B a day = $192.6B+ ÷ 92 days (Jul 1 to Sep 30), our math."
+    },
+    { "id": "split", "beats": 12, "ground": "ink",
+      "words": [
+        { "kind": "label", "text": "Reported", "at": 0 },
+        { "kind": "statement", "lines": ["Tencent weighs moving", "up to half."], "at": 0.5 }
+      ],
+      "picture": { "type": "split", "at": 2, "splitAt": 5,
+        "total": { "label": "2027 Nvidia plan", "valueLabel": "at least $4.2B", "color": "lane2" },
+        "stay": { "label": "Stays with Nvidia" },
+        "moved": { "share": 0.5, "label": "Moves to Chinese chips", "pill": "Up to $2.1B", "color": "lane" } },
+      "source": "Source: Reuters via Yahoo Finance, Dec 2, 2026. Reported. Half is our math on reported figures."
+    }
+  ]
+}

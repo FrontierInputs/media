@@ -1,0 +1,273 @@
+{
+  "title": "Kit sample: Amazon chips",
+  "series": "Follow the money",
+  "bpm": 100,
+  "scenes": [
+    {
+      "id": "hook",
+      "beats": 6,
+      "ground": "main",
+      "words": [
+        {
+          "kind": "hook",
+          "lines": [
+            "Amazon’s own",
+            "chips:"
+          ]
+        },
+        {
+          "kind": "hookpill",
+          "text": "$25 billion"
+        },
+        {
+          "kind": "hook",
+          "lines": [
+            "a year."
+          ]
+        },
+        {
+          "kind": "second",
+          "at": 2,
+          "lines": [
+            "Next AI chip:",
+            "10x compute."
+          ]
+        }
+      ],
+      "source": "Source: ITdaily, Dec 1, 2026, quoting AWS. Annualized, Q2 2026."
+    },
+    {
+      "id": "setup",
+      "beats": 8,
+      "ground": "paper",
+      "words": [
+        {
+          "kind": "statement",
+          "lines": [
+            "Built in-house."
+          ]
+        }
+      ],
+      "picture": {
+        "type": "stops",
+        "stops": [
+          {
+            "at": 1.5,
+            "label": "Q2 2026",
+            "pill": "$25 billion a year"
+          },
+          {
+            "at": 4,
+            "label": "Q3 2026",
+            "pill": "grew over 100%"
+          }
+        ]
+      },
+      "source": "Source: ITdaily, Dec 1, 2026, quoting AWS. $25 billion is annualized, Q2 2026."
+    },
+    {
+      "id": "number",
+      "beats": 8,
+      "ground": "paper",
+      "words": [
+        {
+          "kind": "statement",
+          "lines": [
+            "Next chip’s compute",
+            "vs today’s chip"
+          ]
+        }
+      ],
+      "picture": {
+        "type": "race",
+        "max": 10,
+        "lanes": [
+          {
+            "at": 1.5,
+            "label": "A year ago",
+            "value": 6,
+            "valueLabel": "at least 6x",
+            "color": "neutral"
+          },
+          {
+            "at": 3.5,
+            "label": "Now",
+            "value": 10,
+            "valueLabel": "10x",
+            "color": "lane"
+          }
+        ],
+        "result": {
+          "at": 5.5,
+          "lines": [
+            "Up two-thirds in a year"
+          ]
+        }
+      },
+      "source": "Source: ITdaily, The Stack (quoting AWS), Dec 1, 2026. Trainium4 vs today’s chip, due second half of 2027. Two-thirds is our math (6x to 10x)."
+    },
+    {
+      "id": "turn",
+      "beats": 8,
+      "ground": "ink",
+      "words": [
+        {
+          "kind": "statement",
+          "lines": [
+            "But its memory",
+            "only doubles."
+          ]
+        }
+      ],
+      "picture": {
+        "type": "race",
+        "max": 10,
+        "lanes": [
+          {
+            "landed": true,
+            "label": "Next chip compute",
+            "value": 10,
+            "valueLabel": "10x",
+            "color": "lane"
+          },
+          {
+            "at": 2,
+            "label": "Next chip memory capacity",
+            "value": 2,
+            "valueLabel": "2x",
+            "color": "lane2",
+            "ghostTo": 10
+          }
+        ],
+        "result": {
+          "at": 5,
+          "lines": [
+            "5x more compute",
+            "per gigabyte of memory"
+          ]
+        }
+      },
+      "source": "Source: ITdaily, The Stack (quoting AWS), Dec 1, 2026. Versus today’s chip. 5x is our math (10x / 2x)."
+    },
+    {
+      "id": "context",
+      "beats": 10,
+      "ground": "ink",
+      "words": [
+        {
+          "kind": "figure",
+          "text": "2 gigawatts",
+          "at": 0,
+          "out": 5
+        },
+        {
+          "kind": "support",
+          "lines": [
+            "of these chips, committed",
+            "by OpenAI from 2027."
+          ],
+          "at": 0.5,
+          "out": 5
+        },
+        {
+          "kind": "figure",
+          "text": "2 million",
+          "at": 5,
+          "restart": true,
+          "tone": 2
+        },
+        {
+          "kind": "support",
+          "lines": [
+            "Nvidia chips Amazon is also",
+            "buying, over two years."
+          ],
+          "at": 5.5
+        }
+      ],
+      "picture": {
+        "type": "feeds",
+        "lines": [
+          {
+            "at": 1,
+            "label": "OpenAI",
+            "color": "lane"
+          },
+          {
+            "at": 6,
+            "label": "Nvidia",
+            "color": "lane2"
+          }
+        ]
+      },
+      "source": "Source: ITdaily, Dec 1, 2026, quoting AWS."
+    },
+    {
+      "id": "take",
+      "beats": 6,
+      "ground": "main",
+      "spineSpeed": 560,
+      "words": [
+        {
+          "kind": "label",
+          "text": "Our read",
+          "at": 0
+        },
+        {
+          "kind": "hook",
+          "lines": [
+            "Amazon races",
+            "on its own",
+            "terms."
+          ],
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "beats": 6,
+      "ground": "paper",
+      "words": [
+        {
+          "kind": "statement",
+          "lines": [
+            "What we watch next:"
+          ],
+          "at": 0
+        },
+        {
+          "kind": "second",
+          "lines": [
+            "whether memory keeps up",
+            "with the 10x."
+          ],
+          "at": 1.5
+        }
+      ],
+      "picture": {
+        "type": "race",
+        "max": 10,
+        "lanes": [
+          {
+            "landed": true,
+            "label": "Next chip compute",
+            "value": 10,
+            "valueLabel": "10x",
+            "color": "lane"
+          },
+          {
+            "landed": true,
+            "label": "Next chip memory capacity",
+            "value": 2,
+            "valueLabel": "2x",
+            "color": "lane2",
+            "ghostTo": 10,
+            "pulse": true
+          }
+        ]
+      },
+      "source": "Source: ITdaily, The Stack (quoting AWS), Dec 1, 2026."
+    }
+  ]
+}
