@@ -13,7 +13,7 @@ KIT = pathlib.Path(__file__).resolve().parent
 VERSION = (KIT / "VERSION").read_text().strip() if (KIT / "VERSION").exists() else "dev"
 sys.path.insert(0, str(KIT)); sys.path.insert(0, str(KIT / "sound"))
 
-ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", "-r", "30",
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-r", "30",
        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
        "-video_track_timescale", "30000", "-movflags", "+faststart"]
 VF = "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p"
@@ -22,9 +22,30 @@ PICTURES = ("race", "stops", "feeds", "split", "fill", "flow")
 GROUNDS = ("paper", "ink", "main")
 
 
+ALLOWED = {
+    "story": {"title", "series", "bpm", "sound", "scenes"},
+    "scene": {"id", "beats", "ground", "words", "picture", "source", "spineSpeed"},
+    "block": {"kind", "lines", "text", "at", "out", "restart", "tone"},
+    "race": {"type", "max", "lanes", "result"}, "lane": {"at", "label", "value", "valueLabel", "color", "landed", "ghostTo", "pulse"},
+    "result": {"at", "lines", "tone"},
+    "stops": {"type", "stops"}, "stop": {"at", "label", "pill"},
+    "feeds": {"type", "lines"}, "feed": {"at", "label", "color"},
+    "split": {"type", "at", "splitAt", "total", "stay", "moved"}, "total": {"label", "valueLabel", "color"}, "stay": {"label"}, "moved": {"share", "label", "pill", "color"},
+    "fill": {"type", "count", "cols", "at", "dur", "label", "result", "color"},
+    "flow": {"type", "every", "label", "at", "color"},
+}
+
+
+def unknown(obj, kind, where, errs):
+    if not isinstance(obj, dict): return
+    for k in obj:
+        if k not in ALLOWED[kind]: errs.append(f'{where} has an unknown field "{k}", so it would be left out. Fields here: {", ".join(sorted(ALLOWED[kind]))}.')
+
+
 def validate(st):
     """Structure only. What fits on the frame is measured by the page afterwards."""
     errs, warns = [], []
+    unknown(st, "story", "the storyboard", errs)
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     text = lambda v: isinstance(v, str) and v.strip() != ""
     scenes = st.get("scenes")
@@ -36,6 +57,19 @@ def validate(st):
     for i, sc in enumerate(scenes):
         sid = sc.get("id") if text(sc.get("id")) else f"scene {i + 1}"
         w = lambda m: errs.append(f'scene "{sid}": {m}')
+        unknown(sc, "scene", f'scene "{sid}"', errs)
+        for j, b in enumerate(sc.get("words") or []): unknown(b, "block", f'scene "{sid}": words[{j}]', errs)
+        pc = sc.get("picture")
+        if isinstance(pc, dict) and pc.get("type") in PICTURES:
+            pw = f'scene "{sid}": the {pc["type"]} picture'
+            unknown(pc, pc["type"], pw, errs)
+            for L in pc.get("lanes") or []: unknown(L, "lane", pw + "'s lane", errs)
+            for L in pc.get("stops") or []: unknown(L, "stop", pw + "'s stop", errs)
+            if pc["type"] == "feeds":
+                for L in pc.get("lines") or []: unknown(L, "feed", pw + "'s line", errs)
+            if "result" in pc: unknown(pc["result"], "result", pw + "'s result", errs)
+            for part in ("total", "stay", "moved"):
+                if part in pc: unknown(pc[part], part, pw + f"'s {part}", errs)
         if not text(sc.get("id")): w('needs an "id".')
         if sid in seen: w("this id is used twice.")
         seen.add(sid)
@@ -119,6 +153,19 @@ def validate(st):
     return errs, warns
 
 
+def preflight():
+    missing = []
+    for mod in ("playwright", "numpy", "scipy", "cv2"):
+        try: __import__(mod)
+        except Exception: missing.append(f"Python module {mod}")
+    if not shutil.which("ffmpeg"): missing.append("ffmpeg")
+    for f in ("engine.js", "reel.html", "check.py", "fonts/SpaceGrotesk-Bold.ttf", "fonts/SpaceGrotesk-Medium.ttf", "sound/score.py"):
+        if not (KIT / f).exists(): missing.append(f"kit file {f}")
+    if not any((KIT / "sound" / "src").glob("*.flac")): missing.append("the sound samples in sound/src")
+    if missing:
+        print("KIT PROBLEM (this machine cannot run the kit)"); [print("  - missing:", m) for m in missing]; sys.exit(3)
+
+
 class Page:
     def __init__(self, story):
         from playwright.sync_api import sync_playwright
@@ -163,6 +210,7 @@ def main():
     ap.add_argument("story"); ap.add_argument("out"); ap.add_argument("--look", action="store_true", help="check the storyboard and save sheet.jpg only")
     ap.add_argument("--kit", default=None, help="sound kit: auto, mallets, keys or bare (default: the storyboard's \"sound\", else auto)")
     a = ap.parse_args()
+    preflight()
     out = pathlib.Path(a.out); work = out / "work"; work.mkdir(parents=True, exist_ok=True)
     try: story = json.loads(pathlib.Path(a.story).read_text(encoding="utf-8"))
     except Exception as e: print(f"STORYBOARD PROBLEM\n  the file is not valid JSON: {e}"); sys.exit(2)
@@ -171,6 +219,8 @@ def main():
     if not errs:
         page = Page(story); info = page.info
         errs += info["problems"] + [f"page error: {e}" for e in page.errors]
+        rate = info["stats"]["wordsPerSecond"]
+        if rate > 4.0: errs.append(f'the Reel shows {info["stats"]["words"]} words in {info["stats"]["seconds"]:.1f} seconds: {rate} a second. Cut words or add beats until it is 4.0 or under. Aim for 3.')
     if errs:
         print("STORYBOARD PROBLEM (nothing rendered)"); [print("  -", e) for e in errs]
         if page: page.close()
@@ -191,9 +241,14 @@ def main():
         print(f"saved {out / 'sheet.jpg'} (frame one, the cover moment, then each scene settled). Read it once, then run again without --look."); sys.exit(0)
 
     # ---- picture: one encoded file per scene, joined without re-encoding
+    stamp = hashlib.md5((json.dumps(story, sort_keys=True) + VERSION + str((KIT / "engine.js").stat().st_size)).encode()).hexdigest()
+    if not (work / "build.hash").exists() or (work / "build.hash").read_text() != stamp:
+        for f in work.glob("scene_*.mp4"): f.unlink()
+        (work / "build.hash").write_text(stamp)
     parts = []
     for i, sc in enumerate(info["scenes"]):
         part = work / f"scene_{i:02d}.mp4"; tmp = work / f"scene_{i:02d}.tmp.mp4"; parts.append(part)
+        if part.exists() and part.stat().st_size > 1000: continue
         ff = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", VF] + ENC + [str(tmp)], stdin=subprocess.PIPE)
         for f in range(sc["f0"], sc["f1"]): ff.stdin.write(page.shot(f))
         ff.stdin.close()
@@ -226,7 +281,7 @@ def main():
     print(f"{res['verdict']}  {out / 'reel.mp4'}  ({st['seconds']:.1f}s, sound kit {kit}, cover moment {cover_ms} ms)")
     for name, val, ok, want in res["rows"]:
         if ok == "FAIL": print(f"  FAIL  {name}: {val} (want {want})")
-    for f in list(work.glob("scene_*.mp4")) + [work / "picture.mp4", work / "parts.txt"]: f.unlink(missing_ok=True)
+    for f in list(work.glob("scene_*.mp4")) + [work / "picture.mp4", work / "parts.txt", work / "build.hash"]: f.unlink(missing_ok=True)
     shutil.rmtree(work / "sheet", ignore_errors=True)
     print(f"saved reel.mp4, cover.png, cover.jpg, sheet.jpg, words.txt, kit-report.md in {out}")
     sys.exit(0 if res["verdict"] == "PASS" else 1)

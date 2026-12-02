@@ -7,7 +7,7 @@ import numpy as np, cv2
 
 PIX = 12            # a pixel has changed when it moves more than 12 of 255 grey levels
 STILL = 0.0005      # a frame is still when under 0.05% of its pixels changed
-LIMITS = dict(still_share=10.0, still_hold=0.75, drawn=10.0, drawn_low=6.0, start_move=0.2,
+LIMITS = dict(still_share=10.0, still_hold=0.75, drawn=8.0, drawn_low=6.0, start_move=0.2,
               words_per_s=4.0, hook_px=104, statement_px=80, lufs=(-17.0, -15.0), lufs_bare=(-20.5, -17.5),
               true_peak=-1.0, quiet_gap=0.4, cue_ms=45)
 

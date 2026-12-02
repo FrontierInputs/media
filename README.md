@@ -1,13 +1,16 @@
-# Frontier Inputs Reel kit 0.3
+# Frontier Inputs Reel kit 0.3.1
 
 You do not write animation or sound code. You write one storyboard file and run one command.
 
     python3 kit/make_reel.py storyboard.json OUT --look    # 3 seconds: checks the storyboard, saves OUT/sheet.jpg
     python3 kit/make_reel.py storyboard.json OUT           # 1 minute: the finished Reel
 
+Give the full build a ten-minute timeout. If it is cut off, run it again: it carries on from the scenes already drawn.
+
 - Exit 0: PASS. OUT holds reel.mp4, cover.png, cover.jpg, sheet.jpg, words.txt and kit-report.md.
 - Exit 2: the storyboard has a problem. Each one is listed in plain words. Fix it and run again.
 - Exit 1: the finished Reel failed a check. The FAIL lines say which.
+- Exit 3: this machine cannot run the kit. Say so and stop.
 
 Open sheet.jpg once, after `--look`: it shows frame one, the cover moment and every scene settled.
 Read no other frames, and do not open engine.js or the scripts. kit-report.md already holds the

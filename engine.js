@@ -42,25 +42,25 @@
   var GROUND = {
     paper: {
       bg: C.paper, fg: C.ink, soft: C.muted,
-      lane:    { fill: C.main,    flow: '#f6c4a6', ring: C.ink },
-      lane2:   { fill: C.ink,     flow: '#7d8792', ring: null },
-      neutral: { fill: C.neutral, flow: '#a9b0b7', ring: C.ink },
+      lane:    { fill: C.main,    flow: '#f6c4a6', ring: C.ink, on: C.ink },
+      lane2:   { fill: C.ink,     flow: '#7d8792', ring: null, on: C.paper },
+      neutral: { fill: C.neutral, flow: '#a9b0b7', ring: C.ink, on: C.white },
       pill: { bg: C.main, fg: C.ink }, pill2: { bg: C.ink, fg: C.paper },
       world: '#e4e7e0', worldFlow: '#d5d9d1', wipe: C.main
     },
     ink: {
       bg: C.ink, fg: C.paper, soft: '#aab0b7',
-      lane:    { fill: C.main,    flow: '#f6c4a6', ring: C.ink },
-      lane2:   { fill: C.paper,   flow: '#a3a8a1', ring: C.ink },
-      neutral: { fill: '#7b838c', flow: '#b9bfc5', ring: C.ink },
+      lane:    { fill: C.main,    flow: '#f6c4a6', ring: C.ink, on: C.ink },
+      lane2:   { fill: C.paper,   flow: '#a3a8a1', ring: C.ink, on: C.ink },
+      neutral: { fill: '#7b838c', flow: '#b9bfc5', ring: C.ink, on: C.ink },
       pill: { bg: C.main, fg: C.ink }, pill2: { bg: C.paper, fg: C.ink },
       world: '#1a2029', worldFlow: '#262d38', wipe: C.main
     },
     main: {
       bg: C.main, fg: C.ink, soft: C.ink,
-      lane:    { fill: C.ink,     flow: '#8a939e', ring: null },
-      lane2:   { fill: C.paper,   flow: '#a3a8a1', ring: C.ink },
-      neutral: { fill: '#8a3f1a', flow: '#c06a3c', ring: C.ink },
+      lane:    { fill: C.ink,     flow: '#8a939e', ring: null, on: C.paper },
+      lane2:   { fill: C.paper,   flow: '#a3a8a1', ring: C.ink, on: C.ink },
+      neutral: { fill: '#8a3f1a', flow: '#c06a3c', ring: C.ink, on: C.paper },
       pill: { bg: C.ink, fg: C.paper }, pill2: { bg: C.paper, fg: C.ink },
       world: '#d55c23', worldFlow: '#c5521d', wipe: C.ink
     }
@@ -337,7 +337,7 @@
       var vw = widthOf(ctx, L.valueLabel, TYPE.value.size, TYPE.value.w, TYPE.value.tr);
       if (L.ghostTo && p > 0.98) {
         // the track this lane has not covered: open dashes out to the other lane's mark
-        var gx0 = tip + 22 + vw + 20, gx1 = x0 + full * L.ghostTo / max;
+        var gx0 = tip + 22 + (tip + 22 + vw > SAFE.r ? 0 : vw + 20), gx1 = x0 + full * L.ghostTo / max;
         var gp = L.landed ? 1 : outCubic((t - MOTION.race) / 0.5);
         ctx.save(); ctx.strokeStyle = G.soft; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.setLineDash([16, 18]); ctx.lineDashOffset = -((tg * 70) % 34);
@@ -348,12 +348,26 @@
       }
       var zp = L.landed ? 1 : outCubic((t + 0.05) / 0.2);
       ctx.strokeStyle = G.fg; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 - 3, y - (th / 2 + 9) * zp); ctx.lineTo(x0 - 3, y + (th / 2 + 9) * zp); ctx.stroke();
-      var P = new Path().line(x0, y, x0 + full + 10, y).done();
+      var st = G[L.color || 'lane'], len = p * full * L.value / max;
       var pulse = L.pulse ? 1 + 0.12 * Math.sin(tg * Math.PI * 2 / 1.2) : 1;
-      lane(ctx, P, Math.max(th * 0.5, p * full * L.value / max), { w: th, style: G[L.color || 'lane'], t: tg, flatStart: true, dotScale: pulse });
+      // where the value goes: after the tip when there is room, else inside the lane at its head
+      var inside = tip + 22 + vw > SAFE.r, vx = inside ? tip - th * 1.08 - vw : tip + 22;
+      if (full * L.value / max < th * 1.15) bar(ctx, x0, y, Math.max(6, len), th, st, tg, false);     // a lane shorter than it is tall: a plain bar, still to scale
+      else if (inside) {
+        // keep the flowing marks clear of the words inside the lane
+        ctx.save(); ctx.beginPath(); ctx.rect(x0 - 10, y - th, Math.max(0, vx - 24 - (x0 - 10)), th * 2); ctx.clip();
+        var Pi = new Path().line(x0, y, x0 + full + 10, y).done(); lane(ctx, Pi, Math.max(th * 0.5, len), { w: th, style: st, t: tg, flatStart: true, dot: false });
+        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(Math.max(x0, vx - 24), y - th, W, th * 2); ctx.clip();
+        var Pj = new Path().line(x0, y, x0 + full + 10, y).done(); lane(ctx, Pj, Math.max(th * 0.5, len), { w: th, style: st, t: tg, flatStart: true, dotScale: pulse, flow: false });
+        ctx.restore();
+      } else {
+        var P = new Path().line(x0, y, x0 + full + 10, y).done();
+        lane(ctx, P, Math.max(th * 0.5, len), { w: th, style: st, t: tg, flatStart: true, dotScale: pulse });
+      }
       // a figure lands whole: the value appears only once the bar has reached scale
       var pv = L.landed ? 1 : clamp((t - MOTION.race * 0.82) / MOTION.wordsIn);
-      textLine(ctx, L.valueLabel, tip + 22, y + TYPE.value.size * 0.35, TYPE.value.size, TYPE.value.w, TYPE.value.tr, G.fg, pv, 0);
+      textLine(ctx, L.valueLabel, vx, y + TYPE.value.size * 0.35, TYPE.value.size, TYPE.value.w, TYPE.value.tr, inside ? st.on : G.fg, pv, 0);
     });
     if (spec.result) {
       var pr = clamp((tl - spec.result.at * beat) / MOTION.pillIn);
@@ -643,7 +657,8 @@
         p.lanes.forEach(function (La) {
           wide(sc, 'the lane label', La.label, TYPE.chart.size, TYPE.chart.w, TYPE.chart.tr);
           var tip = SAFE.l + full * La.value / p.max;
-          wide(sc, 'the value', La.valueLabel, TYPE.value.size, TYPE.value.w, TYPE.value.tr, SAFE.r - tip - 22);
+          var thP = Math.max(60, Math.min(104, rowH - 58 - 40));
+          wide(sc, 'the value', La.valueLabel, TYPE.value.size, TYPE.value.w, TYPE.value.tr, Math.max(SAFE.r - tip - 22, full * La.value / p.max - thP * 1.08 - 30));
         });
         if (p.result) p.result.lines.forEach(function (l) { wide(sc, 'the result pill line', l, TYPE.pill.size, TYPE.pill.w, TYPE.pill.tr, pillRoom); });
       }
