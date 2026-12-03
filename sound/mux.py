@@ -23,7 +23,7 @@ def join(kit, work, out):
     for attempt in range(6):
         lib.master(x.copy(), wav, target=target, ceiling=ceiling)
         subprocess.check_call(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(work / "picture.mp4"), "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                               "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", str(tmp)])
+                               "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", str(tmp)])
         I, LRA, TP = encoded(tmp)
         if TP <= -1.0: break
         ceiling -= (TP + 1.0) + 0.4

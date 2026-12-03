@@ -1,4 +1,4 @@
-# Frontier Inputs Reel kit 0.3.1
+# Frontier Inputs Reel kit 0.3.2
 
 You do not write animation or sound code. You write one storyboard file and run one command.
 
